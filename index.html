@@ -1036,7 +1036,8 @@ body.admin-mode .card-actions{display:flex}
     <!-- Visitors see only this login -->
     <div id="loginView">
       <div class="admin-note">
-        <b>This section is for Rolland only.</b> Sign in with the admin email to add new projects and update your CV PDF. Visitors can browse the site freely — they can't access these forms.
+        <b>This section is for Rolland only.</b> Only <b>muhanguzirollands@gmail.com</b> is authorized to log in here. A magic link is only sent to that approved email — any other email gets no link and no account is created. Visitors can browse the site freely — they can't access these forms.
+        <br><br>A future business partner can only be added if you, Rolland, approve their email first: it must be added to the site's admin allowlist <b>and</b> invited in Supabase with the admin security rules (RLS) updated. Nobody can add themselves.
       </div>
       <form class="admin-form" id="loginForm">
         <div class="full">
@@ -1053,7 +1054,7 @@ body.admin-mode .card-actions{display:flex}
         </div>
       </form>
       <p class="admin-msg" id="loginMsg" role="status"></p>
-      <p class="login-hint">First time here? Open the <b>invitation link</b> in your admin email — it brings you straight to this panel to set your password. If that link has expired or was already used, tap <b>“Email me a magic link”</b> and open the newest link instead. No password set yet, or forgot it? The magic link works for that too.</p>
+      <p class="login-hint">First time here? Open the <b>invitation link</b> in your admin email — it brings you straight to this panel to set your password. If that link has expired or was already used, tap <b>“Email me a magic link”</b> and open the newest link instead. No password set yet, or forgot it? The magic link works for that too. Magic links are only emailed to the authorized admin address above.</p>
     </div>
 
     <!-- Opened from an invitation / recovery / magic link: set the admin password -->
@@ -1097,10 +1098,10 @@ body.admin-mode .card-actions{display:flex}
     <!-- Signed-in admin only -->
     <div id="adminView" hidden>
       <div class="auth-bar">
-        <span>Signed in as <b id="adminEmail"></b></span>
+        <span>Logged in as <b id="adminEmail"></b><br><small>Only approved admin emails can log in. A partner is added only with your approval — allowlist + Supabase invite/RLS.</small></span>
         <span class="auth-actions">
           <button type="button" id="setPasswordOpenBtn">Set / change password</button>
-          <button type="button" id="signOutBtn">Sign out</button>
+          <button type="button" id="signOutBtn">Log out</button>
         </span>
       </div>
 
@@ -1109,7 +1110,8 @@ body.admin-mode .card-actions{display:flex}
         <ol>
           <li>Fill this in when you finish a job (for example, a website for a hotel) and tap <b>Save project</b>.</li>
           <li>It publishes instantly in <b>Work</b> for <b>every visitor</b> — no coding, no asking Max.</li>
-          <li>Only your admin account can add, edit or delete projects and update the CV. Everyone else just sees the result.</li>
+          <li>Only your approved admin email can add, edit or delete projects and update the CV. Everyone else just sees the result.</li>
+          <li>To change or remove a project later, use <b>Manage projects</b> at the bottom of this panel: <b>Edit</b> loads it back into this form, <b>Delete</b> asks you to confirm before removing it.</li>
         </ol>
       </div>
 
@@ -1209,7 +1211,8 @@ body.admin-mode .card-actions{display:flex}
       </div>
 
       <div class="admin-list">
-        <h3>Your published projects</h3>
+        <h3>Manage projects</h3>
+        <p style="color:var(--muted);margin:0 0 8px">Every project you published is listed here. <b>Edit</b> loads it into the form above so you can change and re-save it. <b>Delete</b> removes it from the site for every visitor — you will be asked to confirm first.</p>
         <div id="adminList"><p style="color:var(--muted)">Loading your projects…</p></div>
       </div>
     </div>
@@ -1348,7 +1351,15 @@ if ('IntersectionObserver' in window) {
 /* ---------- Supabase: public projects + admin-only editing ---------- */
 var SUPABASE_URL = 'https://jefbnixafalrrfjwmupp.supabase.co';
 var SUPABASE_KEY = 'sb_publishable_0QeVZs1mVIO5bo3FAhRgpw_tno7W34J';
-var ADMIN_EMAIL = 'muhanguzirollands@gmail.com';
+/* Hard allowlist: ONLY these emails may log in to Admin.
+   A future partner is added only when Rolland approves their email here
+   AND that email is invited in Supabase with RLS updated to match.
+   Nobody can self-register: magic links use shouldCreateUser:false. */
+var ADMIN_EMAILS = ['muhanguzirollands@gmail.com'];
+var ADMIN_EMAIL = ADMIN_EMAILS[0];
+function isAllowlisted(email) {
+  return ADMIN_EMAILS.indexOf(String(email || '').trim().toLowerCase()) !== -1;
+}
 var CV_PUBLIC_URL = SUPABASE_URL + '/storage/v1/object/public/portfolio/cv.pdf';
 var sb = (window.supabase && window.supabase.createClient)
   ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
@@ -1542,9 +1553,8 @@ function renderAuthViews() {
 }
 
 function setAuthUI(user) {
-  var email = user && user.email ? String(user.email).toLowerCase() : '';
   currentUser = user || null;
-  isAdmin = !!user && email === ADMIN_EMAIL;
+  isAdmin = !!user && isAllowlisted(user.email);
   document.body.classList.toggle('admin-mode', isAdmin);
   if (isAdmin) document.getElementById('adminEmail').textContent = user.email;
   renderAuthViews();
@@ -1585,11 +1595,11 @@ function focusPasswordField() {
 
 function handleSession(session) {
   var user = session && session.user ? session.user : null;
-  if (user && String(user.email || '').toLowerCase() !== ADMIN_EMAIL) {
+  if (user && !isAllowlisted(user.email)) {
     pendingPasswordSetup = false;
     authLinkState = '';
     setAuthUI(null);
-    loginMsg.textContent = 'That account is not the admin account. Sign in with ' + ADMIN_EMAIL + '.';
+    loginMsg.textContent = 'That email is not authorized for admin access, so it has been logged out. Only the approved admin email can log in here.';
     if (sb && !signingOutNonAdmin) {
       signingOutNonAdmin = true;
       sb.auth.signOut().then(function () { signingOutNonAdmin = false; });
@@ -1676,8 +1686,11 @@ document.getElementById('loginForm').addEventListener('submit', function (e) {
   if (!sb) { loginMsg.textContent = 'Sign-in could not load. Refresh and try again.'; return; }
   var email = adminEmailFromForm();
   var password = document.getElementById('loginPassword').value;
-  if (email !== ADMIN_EMAIL) {
-    loginMsg.textContent = 'Only the admin account can sign in here. Use ' + ADMIN_EMAIL + '.';
+  if (!isAllowlisted(email)) {
+    /* Reject non-allowlisted emails outright and clear any session. */
+    document.getElementById('loginPassword').value = '';
+    loginMsg.textContent = 'That email is not authorized for admin access. Only the approved admin email can log in here.';
+    sb.auth.signOut().then(function () { setAuthUI(null); });
     return;
   }
   if (!password) {
@@ -1686,11 +1699,19 @@ document.getElementById('loginForm').addEventListener('submit', function (e) {
   }
   var btn = document.getElementById('loginBtn');
   btn.disabled = true;
-  loginMsg.textContent = 'Signing in…';
+  loginMsg.textContent = 'Logging in…';
   sb.auth.signInWithPassword({ email: email, password: password })
     .then(function (res) {
       if (res.error) throw res.error;
-      loginMsg.textContent = 'Signed in — welcome back, Rolland.';
+      var user = res.data && res.data.user ? res.data.user : null;
+      if (!user || !isAllowlisted(user.email)) {
+        /* Defence in depth: never keep a non-allowlisted session. */
+        return sb.auth.signOut().then(function () {
+          setAuthUI(null);
+          throw new Error('That email is not authorized for admin access.');
+        });
+      }
+      loginMsg.textContent = 'Logged in — welcome back, Rolland.';
       document.getElementById('loginPassword').value = '';
     })
     .catch(function (err) {
@@ -1702,9 +1723,18 @@ document.getElementById('loginForm').addEventListener('submit', function (e) {
 
 function sendMagicLink(email, msgEl, btn) {
   if (!sb) { msgEl.textContent = 'Sign-in could not load. Refresh and try again.'; return; }
+  email = String(email || '').trim().toLowerCase();
+  if (!isAllowlisted(email)) {
+    /* Generic message, and NO link is sent to a non-approved email. */
+    msgEl.textContent = 'If that email is authorized for admin access, a magic link will be sent to it.';
+    return;
+  }
   btn.disabled = true;
   msgEl.textContent = 'Sending your magic link…';
-  sb.auth.signInWithOtp({ email: email })
+  sb.auth.signInWithOtp({
+    email: email,
+    options: { shouldCreateUser: false }
+  })
     .then(function (res) {
       if (res.error) throw res.error;
       msgEl.textContent = 'Magic link sent to ' + email + '. Open that email and tap the newest link — this panel will open here so you can set your admin password.';
@@ -1716,12 +1746,9 @@ function sendMagicLink(email, msgEl, btn) {
 }
 
 document.getElementById('magicBtn').addEventListener('click', function () {
-  var email = adminEmailFromForm();
-  if (email !== ADMIN_EMAIL) {
-    loginMsg.textContent = 'Only the admin account can sign in here. Use ' + ADMIN_EMAIL + '.';
-    return;
-  }
-  sendMagicLink(email, loginMsg, document.getElementById('magicBtn'));
+  /* sendMagicLink enforces the allowlist: non-approved emails get a
+     generic message and no link is ever sent to them. */
+  sendMagicLink(adminEmailFromForm(), loginMsg, document.getElementById('magicBtn'));
 });
 
 document.getElementById('resendMagicBtn').addEventListener('click', function () {
@@ -1847,7 +1874,7 @@ document.getElementById('signOutBtn').addEventListener('click', function () {
     setAuthUI(null);
     resetForm();
     adminMsg.textContent = '';
-    loginMsg.textContent = 'Signed out. Visitors can still browse everything — only you can edit.';
+    loginMsg.textContent = 'Logged out. Visitors can still browse everything — only your approved admin email can log back in and edit.';
     closeAdmin();
   });
 });
@@ -2066,12 +2093,14 @@ document.addEventListener('click', function (e) {
     var target = projectsData.filter(function (x) { return String(x.id) === String(id); })[0];
     if (!target) return;
     if (delBtn.getAttribute('data-armed') !== '1') {
+      /* Confirm step: nothing is deleted on the first tap. */
       delBtn.setAttribute('data-armed', '1');
-      delBtn.textContent = 'Tap again to delete';
+      delBtn.textContent = 'Confirm delete?';
+      adminMsg.textContent = 'Delete “' + target.title + '” permanently? Tap “Confirm delete?” again to remove it from Work for every visitor, or wait a few seconds to cancel.';
       setTimeout(function () {
         delBtn.removeAttribute('data-armed');
         delBtn.textContent = 'Delete';
-      }, 3500);
+      }, 5000);
       return;
     }
     delBtn.disabled = true;
