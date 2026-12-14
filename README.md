@@ -1,2 +1,3 @@
-# rolland-portfolio
-My professional profile
+# Rolland Muhanguzi Portfolio
+
+Portfolio and NorthStay Studio startup hub. Deployed with Vercel.
