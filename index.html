@@ -262,7 +262,11 @@ header{position:sticky;top:0;z-index:50;background:rgba(10,25,48,.92);backdrop-f
 .support-card li{padding:10px 0;border-top:1px solid var(--line-light);color:rgba(248,243,232,.86);font-size:.95rem;display:flex;gap:11px}
 .support-card li::before{content:"✦";color:var(--gold);flex:none}
 .support-card .btn{position:relative;z-index:1}
+.support-amounts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;position:relative;z-index:1}
+.support-amounts .btn{justify-content:center;padding:13px 10px;white-space:nowrap}
 .support-card .small{font-size:.83rem;color:rgba(248,243,232,.74);margin:16px 0 0}
+.support-card .small a{color:var(--gold-soft);font-weight:700}
+@media (max-width:420px){.support-amounts{grid-template-columns:1fr}}
 .biz .biz-logo{width:64px;height:64px;object-fit:cover;border-radius:50%;border:1px solid var(--gold);background:#fff}
 .cv-row{display:flex;gap:13px;flex-wrap:wrap;align-items:center;margin-top:28px}
 .cv-row p{margin:0;color:var(--muted);font-size:.92rem}
@@ -907,8 +911,12 @@ body.admin-mode .card-actions{display:flex}
           <li>Domain, hosting and keeping this site online</li>
           <li>Equipment for better property media and events</li>
         </ul>
-        <a class="btn btn-gold" href="https://whop.com/linkpay-co-ecda/products/" target="_blank" rel="noopener">Support my growth <span class="arr">→</span></a>
-        <p class="small">Support runs through my Whop store — buying a template pack or support package is a direct way to back the work. Want to give a specific amount instead? Message me on WhatsApp and I'll send you a checkout link. A collaboration, introduction or share means just as much. Thank you.</p>
+        <div class="support-amounts" role="group" aria-label="Choose a support amount on Whop">
+          <a class="btn btn-ghost" href="https://whop.com/checkout/plan_Ad27gYrG9bNtM" target="_blank" rel="noopener">Support $5</a>
+          <a class="btn btn-gold" href="https://whop.com/checkout/plan_Y1rzBGSMBZgLv" target="_blank" rel="noopener">Support $10</a>
+          <a class="btn btn-ghost" href="https://whop.com/checkout/plan_7KwLPoHR3ioUZ" target="_blank" rel="noopener">Support $25</a>
+        </div>
+        <p class="small">Secure checkout on Whop — see the <a href="https://whop.com/linkpay-co-ecda/support-rolland-growth/" target="_blank" rel="noopener">Support Rolland's Growth</a> page for details. This is a voluntary contribution to support my work — not an investment, not a charity donation, and not tax-deductible. A collaboration, introduction or share means just as much. Thank you.</p>
       </aside>
     </div>
   </div>
@@ -1004,7 +1012,7 @@ body.admin-mode .card-actions{display:flex}
       </details>
       <details>
         <summary>How can I support your growth?</summary>
-        <p>Through the “Support my growth” button above, which opens my Whop store — or message me on WhatsApp for a checkout link for a specific amount. Support goes to courses, tools, domain/hosting and equipment. Introductions, collaborations and shares help just as much.</p>
+        <p>Through the $5, $10 or $25 buttons in the “Support my growth” card above, which open secure Whop checkout. It's a voluntary contribution — not an investment, charity donation or tax-deductible gift. Support goes to courses, tools, domain/hosting and equipment. Introductions, collaborations and shares help just as much.</p>
       </details>
       <details>
         <summary>Is Wealth Accelerator FX financial advice?</summary>
