@@ -1,0 +1,35 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>Admin | NorthStay Studio</title>
+<style>body{font-family:system-ui;background:#0a1930;color:#f8f3e8;margin:0;padding:24px}main{max-width:760px;margin:auto}input,select,textarea,button{width:100%;padding:12px;margin:6px 0 14px;border-radius:10px;border:1px solid #c9a227;box-sizing:border-box}button{background:#c9a227;color:#0a1930;font-weight:700;cursor:pointer}.card{background:#fff;color:#111;border-radius:16px;padding:20px;margin:18px 0}.hide{display:none}</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head><body><main>
+<h1>NorthStay Studio Admin</h1><p id="msg"></p>
+<section id="login" class="card"><h2>Sign in</h2><label>Email<input id="email" type="email" autocomplete="username"></label><label>Password<input id="password" type="password" autocomplete="current-password"></label><button id="loginBtn">Sign in</button><button id="magicBtn">Email me a magic link</button></section>
+<section id="setpw" class="card hide"><h2>Set password</h2><label>New password<input id="newpw" type="password"></label><button id="setpwBtn">Save password</button></section>
+<section id="panel" class="hide"><div class="card"><p id="who"></p><button id="logoutBtn">Log out</button></div>
+<form id="projectForm" class="card"><h2>Add / edit project</h2><input type="hidden" id="pid">
+<label>Title<input id="title" required></label><label>Business<input id="business"></label>
+<label>Category<select id="category"><option>Websites</option><option>Property</option><option>Commerce</option><option>Brands & events</option><option>Events</option><option>Partners</option></select></label>
+<label>Live / ticket / referral link<input id="live_url" type="url"></label><label>Image<input id="image" type="file" accept="image/*"></label>
+<label>Services<input id="services"></label><label>Description<textarea id="description"></textarea></label>
+<label>Date<input id="delivered_date" type="date"></label><label>Location<input id="location"></label>
+<label>Status<select id="status"><option value="published">Published</option><option value="draft">Draft</option></select></label>
+<button>Save project</button><button type="button" id="resetBtn">Clear</button></form>
+<div class="card"><h2>CV</h2><input id="cv" type="file" accept="application/pdf"><button id="cvBtn">Upload CV PDF</button></div>
+<div class="card"><h2>Manage projects</h2><div id="list"></div></div></section></main>
+<script>
+const sb=supabase.createClient('https://jefbnixafalrrfjwmupp.supabase.co','sb_publishable_0QeVZs1mVIO5bo3FAhRgpw_tno7W34J');
+const $=id=>document.getElementById(id),msg=t=>$('msg').textContent=t;
+async function refresh(){const{data:{session}}=await sb.auth.getSession();$('login').classList.toggle('hide',!!session);$('panel').classList.toggle('hide',!session);if(session){$('who').textContent='Signed in as '+session.user.email;load();}}
+async function load(){const{data,error}=await sb.from('projects').select('*').order('created_at',{ascending:false});if(error)return msg(error.message);$('list').innerHTML=data.map(p=>`<p><b>${p.title}</b> (${p.category}) <button onclick="editP('${p.id}')">Edit</button> <button onclick="delP('${p.id}')">Delete</button></p>`).join('')||'No projects yet.';window._p=data;}
+window.editP=id=>{const p=_p.find(x=>x.id===id);for(const k of['title','business','category','live_url','services','description','delivered_date','location','status'])$(k).value=p[k]||'';$('pid').value=id;scrollTo(0,0)};
+window.delP=async id=>{if(confirm('Delete this project?')){const{error}=await sb.from('projects').delete().eq('id',id);msg(error?error.message:'Deleted');load();}};
+$('loginBtn').onclick=async()=>{const{error}=await sb.auth.signInWithPassword({email:$('email').value,password:$('password').value});msg(error?error.message:'Signed in');refresh();};
+$('magicBtn').onclick=async()=>{const{error}=await sb.auth.signInWithOtp({email:$('email').value,options:{shouldCreateUser:false,emailRedirectTo:location.origin+'/admin'}});msg(error?error.message:'If that account exists, a link is on its way.');};
+$('setpwBtn').onclick=async()=>{const{error}=await sb.auth.updateUser({password:$('newpw').value});msg(error?error.message:'Password saved');$('setpw').classList.add('hide');refresh();};
+$('logoutBtn').onclick=async()=>{await sb.auth.signOut();refresh();};
+$('resetBtn').onclick=()=>{$('projectForm').reset();$('pid').value='';};
+$('projectForm').onsubmit=async e=>{e.preventDefault();let image_url=null;const f=$('image').files[0];if(f){const path='projects/'+Date.now()+'-'+f.name;const{error}=await sb.storage.from('portfolio').upload(path,f);if(error)return msg(error.message);image_url=sb.storage.from('portfolio').getPublicUrl(path).data.publicUrl;}
+const row={title:$('title').value,business:$('business').value,category:$('category').value,live_url:$('live_url').value,services:$('services').value,description:$('description').value,delivered_date:$('delivered_date').value||null,location:$('location').value,status:$('status').value};if(image_url)row.image_url=image_url;
+const q=$('pid').value?sb.from('projects').update(row).eq('id',$('pid').value):sb.from('projects').insert(row);const{error}=await q;msg(error?error.message:'Saved');load();};
+$('cvBtn').onclick=async()=>{const f=$('cv').files[0];if(!f)return msg('Choose a PDF');const{error}=await sb.storage.from('portfolio').upload('cv.pdf',f,{upsert:true});msg(error?error.message:'CV uploaded');};
+sb.auth.onAuthStateChange((e,s)=>{if(e==='PASSWORD_RECOVERY'||location.hash.includes('type=invite')||location.hash.includes('type=recovery'))$('setpw').classList.remove('hide');refresh();});refresh();
+</script></body></html>

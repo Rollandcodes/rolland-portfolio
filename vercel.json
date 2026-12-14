@@ -1,1 +1,1 @@
-{"rewrites":[{"source":"/((?!sitemap.xml|robots.txt).*)","destination":"/index.html"}]}
+{"rewrites":[{"source":"/admin","destination":"/admin.html"},{"source":"/((?!sitemap.xml|robots.txt|admin.html).*)","destination":"/index.html"}]}
