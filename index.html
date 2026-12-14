@@ -370,6 +370,7 @@ body.admin-mode .card-actions{display:flex}
 .auth-bar b{color:var(--navy);word-break:break-all}
 .auth-bar button{min-height:40px;padding:8px 18px;border-radius:999px;font-family:inherit;font-weight:700;font-size:.85rem;cursor:pointer;border:1px solid var(--navy);background:transparent;color:var(--navy)}
 .auth-bar button:hover{background:var(--navy);color:var(--cream)}
+.auth-actions{display:flex;gap:8px;flex-wrap:wrap}
 .login-hint{color:var(--muted);font-size:.9rem;margin:14px 0 0}
 .admin-cv input[type=file]{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink);font-family:inherit;font-size:1rem;padding:11px 14px;margin-bottom:14px}
 @media (max-width:600px){
@@ -1044,14 +1045,55 @@ body.admin-mode .card-actions{display:flex}
         </div>
       </form>
       <p class="admin-msg" id="loginMsg" role="status"></p>
-      <p class="login-hint">No password set yet, or forgot it? Tap <b>“Email me a magic link”</b> and open the link sent to your admin inbox — that signs you in here.</p>
+      <p class="login-hint">First time here? Open the <b>invitation link</b> in your admin email — it brings you straight to this panel to set your password. If that link has expired or was already used, tap <b>“Email me a magic link”</b> and open the newest link instead. No password set yet, or forgot it? The magic link works for that too.</p>
+    </div>
+
+    <!-- Opened from an invitation / recovery / magic link: set the admin password -->
+    <div id="setPasswordView" hidden>
+      <div class="admin-note">
+        <b id="setPasswordIntro">Your link worked — you’re signed in as admin.</b>
+        Set a password now so next time you can sign in here directly with your email and password, without waiting for an email link. As soon as you save it, the project and CV forms appear below.
+      </div>
+      <form class="admin-form" id="setPasswordForm">
+        <div class="full">
+          <label for="newPassword">New admin password</label>
+          <input id="newPassword" type="password" placeholder="At least 8 characters" autocomplete="new-password" minlength="8" required>
+        </div>
+        <div class="full">
+          <label for="confirmPassword">Confirm new password</label>
+          <input id="confirmPassword" type="password" placeholder="Type it again" autocomplete="new-password" minlength="8" required>
+        </div>
+        <div class="admin-actions full">
+          <button class="btn btn-navy" type="submit" id="setPasswordBtn">Set password &amp; open admin →</button>
+          <button class="btn btn-outline" type="button" id="skipPasswordBtn">Skip for now — go to admin</button>
+        </div>
+      </form>
+      <p class="admin-msg" id="setPasswordMsg" role="status"></p>
+      <p class="login-hint">Keep this password somewhere safe — it’s the key to adding projects and updating your CV. If you skip, you can set one later by signing in with a magic link, which brings you back to this screen.</p>
+    </div>
+
+    <!-- Invitation / magic link expired, invalid or already used -->
+    <div id="authLinkErrorView" hidden>
+      <div class="admin-note">
+        <b>That email link didn’t work.</b>
+        <span id="authLinkErrorText">Invitation and magic links can only be used once and they expire — this one may have already been opened, or it may be too old.</span>
+      </div>
+      <p class="login-hint" style="margin-top:0">No problem: tap below and a fresh magic link will be emailed to <b>muhanguzirollands@gmail.com</b>. Open the <b>newest</b> link in that inbox and this panel will open so you can set your admin password, then add projects and update your CV. Check spam/promotions if it doesn’t arrive in a minute or two.</p>
+      <div class="admin-actions">
+        <button class="btn btn-navy" type="button" id="resendMagicBtn">Email me a new magic link →</button>
+        <button class="btn btn-outline" type="button" id="authLinkContinueBtn">Go to admin sign-in</button>
+      </div>
+      <p class="admin-msg" id="authLinkErrorMsg" role="status"></p>
     </div>
 
     <!-- Signed-in admin only -->
     <div id="adminView" hidden>
       <div class="auth-bar">
         <span>Signed in as <b id="adminEmail"></b></span>
-        <button type="button" id="signOutBtn">Sign out</button>
+        <span class="auth-actions">
+          <button type="button" id="setPasswordOpenBtn">Set / change password</button>
+          <button type="button" id="signOutBtn">Sign out</button>
+        </span>
       </div>
 
       <div class="admin-note">
@@ -1182,6 +1224,34 @@ body.admin-mode .card-actions{display:flex}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
 <script>
+/* Capture Supabase email-link params (invitation / recovery / magic link)
+   before the Supabase client parses and clears them from the URL. */
+var authLinkParams = (function () {
+  try {
+    var h = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+    var q = new URLSearchParams(window.location.search);
+    function get(k) { return h.get(k) || q.get(k) || ''; }
+    var type = String(get('type') || '').toLowerCase();
+    var error = get('error');
+    var hasToken = !!(h.get('access_token') || q.get('access_token'));
+    var tokenHash = get('token_hash');
+    var code = q.get('code') || '';
+    var knownType = ['invite', 'recovery', 'magiclink'].indexOf(type) > -1;
+    return {
+      type: type,
+      error: error,
+      errorCode: get('error_code'),
+      errorDescription: get('error_description'),
+      hasToken: hasToken,
+      tokenHash: tokenHash,
+      code: code,
+      detected: knownType || hasToken || !!error || !!tokenHash || !!code
+    };
+  } catch (e) {
+    return { type: '', error: '', detected: false };
+  }
+})();
+
 // Mobile menu
 var menuBtn = document.getElementById('menuBtn');
 var navLinks = document.getElementById('navLinks');
@@ -1415,24 +1485,101 @@ function refreshCvLink() {
 /* ---------- Auth: admin only ---------- */
 var overlay = document.getElementById('adminOverlay');
 var loginView = document.getElementById('loginView');
+var setPasswordView = document.getElementById('setPasswordView');
+var authLinkErrorView = document.getElementById('authLinkErrorView');
 var adminView = document.getElementById('adminView');
 var adminTitle = document.getElementById('adminTitle');
+var setPasswordMsg = document.getElementById('setPasswordMsg');
+var authLinkErrorMsg = document.getElementById('authLinkErrorMsg');
+var currentUser = null;
+/* Email-link flow: an invitation / recovery / magic link lands on the
+   homepage with tokens in the URL. Supabase turns them into a session;
+   we open this panel and ask Rolland to set his admin password. */
+var pendingPasswordSetup = !!(authLinkParams.detected && !authLinkParams.error);
+var authLinkState = authLinkParams.error ? 'error'
+  : (authLinkParams.detected ? 'confirming' : '');
+var passwordSetupSource = 'link';
+var tokenHashPending = false;
+var authLinkFocusDone = false;
+
+function passwordIntroText() {
+  if (passwordSetupSource === 'admin') {
+    return 'Set a new password for your admin account.';
+  }
+  if (authLinkParams.type === 'invite') {
+    return 'Your invitation link worked — you’re signed in as admin.';
+  }
+  if (authLinkParams.type === 'recovery') {
+    return 'Your password-reset link worked — you’re signed in as admin.';
+  }
+  return 'Your magic link worked — you’re signed in as admin.';
+}
+
+function renderAuthViews() {
+  var showError = authLinkState === 'error';
+  var showPassword = !showError && pendingPasswordSetup;
+  authLinkErrorView.hidden = !showError;
+  setPasswordView.hidden = !showPassword;
+  loginView.hidden = showError || showPassword || isAdmin;
+  adminView.hidden = showError || showPassword || !isAdmin;
+  adminTitle.textContent = showError ? 'That link didn’t work'
+    : showPassword ? 'Set your admin password'
+    : isAdmin ? 'Add a project' : 'Admin sign-in';
+  if (showPassword) {
+    document.getElementById('setPasswordIntro').textContent = passwordIntroText() +
+      (isAdmin && currentUser ? ' Signed in as ' + currentUser.email + '.' : '');
+    document.getElementById('setPasswordBtn').disabled = !isAdmin;
+    document.getElementById('skipPasswordBtn').disabled = !isAdmin;
+  }
+}
 
 function setAuthUI(user) {
   var email = user && user.email ? String(user.email).toLowerCase() : '';
+  currentUser = user || null;
   isAdmin = !!user && email === ADMIN_EMAIL;
   document.body.classList.toggle('admin-mode', isAdmin);
-  loginView.hidden = isAdmin;
-  adminView.hidden = !isAdmin;
-  adminTitle.textContent = isAdmin ? 'Add a project' : 'Admin sign-in';
   if (isAdmin) document.getElementById('adminEmail').textContent = user.email;
+  renderAuthViews();
   renderProjects();
   return isAdmin;
+}
+
+function showAuthLinkError(detail) {
+  authLinkState = 'error';
+  var text = document.getElementById('authLinkErrorText');
+  if (detail) {
+    text.textContent = detail;
+  } else if (authLinkParams.errorDescription) {
+    text.textContent = authLinkParams.errorDescription +
+      ' Invitation and magic links can only be used once and they expire — this one may have already been opened, or it may be too old.';
+  }
+  renderAuthViews();
+}
+
+function cleanAuthParamsFromUrl() {
+  if (!authLinkParams.detected) return;
+  try {
+    var q = new URLSearchParams(window.location.search);
+    ['code', 'token_hash', 'type', 'error', 'error_code', 'error_description',
+     'access_token', 'refresh_token'].forEach(function (k) { q.delete(k); });
+    var qs = q.toString();
+    window.history.replaceState(null, '',
+      window.location.pathname + (qs ? '?' + qs : ''));
+  } catch (e) { /* leaving the URL as-is is harmless */ }
+}
+
+function focusPasswordField() {
+  if (authLinkFocusDone || !overlay.classList.contains('open')) return;
+  authLinkFocusDone = true;
+  var el = document.getElementById('newPassword');
+  if (el && !document.getElementById('setPasswordBtn').disabled) el.focus();
 }
 
 function handleSession(session) {
   var user = session && session.user ? session.user : null;
   if (user && String(user.email || '').toLowerCase() !== ADMIN_EMAIL) {
+    pendingPasswordSetup = false;
+    authLinkState = '';
     setAuthUI(null);
     loginMsg.textContent = 'That account is not the admin account. Sign in with ' + ADMIN_EMAIL + '.';
     if (sb && !signingOutNonAdmin) {
@@ -1442,13 +1589,42 @@ function handleSession(session) {
     return;
   }
   setAuthUI(user);
+  if (user && pendingPasswordSetup &&
+      (authLinkState !== 'error' || !authLinkParams.error)) {
+    /* Session from the email link is live: enable the password form.
+       (Also recovers if we briefly showed the expired-link screen.) */
+    authLinkState = 'ready';
+    if (setPasswordMsg.textContent.indexOf('Confirming') === 0) {
+      setPasswordMsg.textContent = '';
+    }
+    renderAuthViews();
+    focusPasswordField();
+  }
 }
 
 if (sb) {
   sb.auth.getSession().then(function (res) {
     handleSession(res && res.data ? res.data.session : null);
+    cleanAuthParamsFromUrl();
+    if (authLinkParams.detected && !authLinkParams.error &&
+        pendingPasswordSetup && !tokenHashPending && !isAdmin) {
+      showAuthLinkError('We couldn’t confirm that link — it may have expired or already been used. Invitation and magic links only work once.');
+    }
+  }).catch(function () {
+    cleanAuthParamsFromUrl();
+    if (authLinkParams.detected && pendingPasswordSetup && !tokenHashPending) {
+      showAuthLinkError('We couldn’t confirm that link — it may have expired or already been used. Invitation and magic links only work once.');
+    }
   });
-  sb.auth.onAuthStateChange(function (_event, session) { handleSession(session); });
+  sb.auth.onAuthStateChange(function (event, session) {
+    if (event === 'PASSWORD_RECOVERY') {
+      pendingPasswordSetup = true;
+      passwordSetupSource = 'link';
+      if (authLinkState !== 'error') authLinkState = 'confirming';
+      overlay.classList.add('open');
+    }
+    handleSession(session);
+  });
 } else {
   loginMsg.textContent = 'Sign-in could not load. Check your connection and refresh the page.';
 }
@@ -1456,7 +1632,16 @@ if (sb) {
 /* Open / close */
 function openAdmin() {
   overlay.classList.add('open');
-  var focusEl = isAdmin ? document.getElementById('pBusiness') : document.getElementById('loginEmail');
+  var focusEl;
+  if (authLinkState === 'error') {
+    focusEl = document.getElementById('resendMagicBtn');
+  } else if (pendingPasswordSetup) {
+    focusEl = isAdmin ? document.getElementById('newPassword')
+      : document.getElementById('adminClose');
+  } else {
+    focusEl = isAdmin ? document.getElementById('pBusiness')
+      : document.getElementById('loginEmail');
+  }
   if (focusEl) focusEl.focus();
 }
 function closeAdmin() { overlay.classList.remove('open'); }
@@ -1507,30 +1692,151 @@ document.getElementById('loginForm').addEventListener('submit', function (e) {
     .then(function () { btn.disabled = false; });
 });
 
+function sendMagicLink(email, msgEl, btn) {
+  if (!sb) { msgEl.textContent = 'Sign-in could not load. Refresh and try again.'; return; }
+  btn.disabled = true;
+  msgEl.textContent = 'Sending your magic link…';
+  sb.auth.signInWithOtp({ email: email })
+    .then(function (res) {
+      if (res.error) throw res.error;
+      msgEl.textContent = 'Magic link sent to ' + email + '. Open that email and tap the newest link — this panel will open here so you can set your admin password.';
+    })
+    .catch(function (err) {
+      msgEl.textContent = 'Could not send the magic link: ' + (err.message || 'try again in a minute.');
+    })
+    .then(function () { btn.disabled = false; });
+}
+
 document.getElementById('magicBtn').addEventListener('click', function () {
-  if (!sb) { loginMsg.textContent = 'Sign-in could not load. Refresh and try again.'; return; }
   var email = adminEmailFromForm();
   if (email !== ADMIN_EMAIL) {
     loginMsg.textContent = 'Only the admin account can sign in here. Use ' + ADMIN_EMAIL + '.';
     return;
   }
-  var btn = document.getElementById('magicBtn');
+  sendMagicLink(email, loginMsg, document.getElementById('magicBtn'));
+});
+
+document.getElementById('resendMagicBtn').addEventListener('click', function () {
+  sendMagicLink(ADMIN_EMAIL, authLinkErrorMsg, document.getElementById('resendMagicBtn'));
+});
+
+document.getElementById('authLinkContinueBtn').addEventListener('click', function () {
+  pendingPasswordSetup = false;
+  authLinkState = '';
+  setAuthUI(currentUser);
+  overlay.scrollTop = 0;
+  if (isAdmin) {
+    adminMsg.textContent = 'You’re already signed in as admin — add a project or update your CV below. Use “Set / change password” above if you still need a password.';
+    document.getElementById('pBusiness').focus();
+  } else {
+    document.getElementById('loginEmail').focus();
+  }
+});
+
+/* Set the admin password (from an email link, or from inside admin) */
+document.getElementById('setPasswordForm').addEventListener('submit', function (e) {
+  e.preventDefault();
+  if (!sb) { setPasswordMsg.textContent = 'Sign-in could not load. Refresh and try again.'; return; }
+  if (!isAdmin || !currentUser) {
+    setPasswordMsg.textContent = 'Still confirming your link — give it a second, or use “Email me a new magic link” if this doesn’t clear.';
+    return;
+  }
+  var password = document.getElementById('newPassword').value;
+  var confirm = document.getElementById('confirmPassword').value;
+  if (password.length < 8) {
+    setPasswordMsg.textContent = 'Please use at least 8 characters for your admin password.';
+    return;
+  }
+  if (password !== confirm) {
+    setPasswordMsg.textContent = 'The two passwords don’t match — type the same password in both boxes.';
+    return;
+  }
+  var btn = document.getElementById('setPasswordBtn');
   btn.disabled = true;
-  loginMsg.textContent = 'Sending your magic link…';
-  sb.auth.signInWithOtp({ email: email })
+  setPasswordMsg.textContent = 'Saving your password…';
+  sb.auth.updateUser({ password: password })
     .then(function (res) {
       if (res.error) throw res.error;
-      loginMsg.textContent = 'Magic link sent to ' + email + '. Open that email and tap the link — it signs you in as admin.';
+      document.getElementById('newPassword').value = '';
+      document.getElementById('confirmPassword').value = '';
+      pendingPasswordSetup = false;
+      authLinkState = '';
+      setAuthUI(currentUser);
+      overlay.scrollTop = 0;
+      adminMsg.textContent = 'Password set ✅ Next time, sign in with ' + ADMIN_EMAIL + ' and this password. You can now add projects and update your CV below.';
+      document.getElementById('pBusiness').focus();
     })
     .catch(function (err) {
-      loginMsg.textContent = 'Could not send the magic link: ' + (err.message || 'try again in a minute.');
+      var message = (err && err.message) || 'something went wrong.';
+      if (/session|jwt|token|expired/i.test(message)) {
+        showAuthLinkError('Your sign-in session from that link has expired, so the password couldn’t be saved. Email yourself a fresh magic link below and try again.');
+      } else {
+        setPasswordMsg.textContent = 'Could not save the password: ' + message + ' Check it and try again.';
+      }
     })
-    .then(function () { btn.disabled = false; });
+    .then(function () { btn.disabled = false; renderAuthViews(); });
 });
+
+document.getElementById('skipPasswordBtn').addEventListener('click', function () {
+  pendingPasswordSetup = false;
+  authLinkState = '';
+  setAuthUI(currentUser);
+  overlay.scrollTop = 0;
+  adminMsg.textContent = 'No password set yet — you’re signed in for now. Use “Set / change password” above, or sign in with a magic link next time and you’ll be brought back to set one.';
+  document.getElementById('pBusiness').focus();
+});
+
+document.getElementById('setPasswordOpenBtn').addEventListener('click', function () {
+  pendingPasswordSetup = true;
+  passwordSetupSource = 'admin';
+  authLinkState = 'ready';
+  authLinkFocusDone = false;
+  document.getElementById('newPassword').value = '';
+  document.getElementById('confirmPassword').value = '';
+  setPasswordMsg.textContent = '';
+  renderAuthViews();
+  overlay.scrollTop = 0;
+  document.getElementById('newPassword').focus();
+});
+
+/* Landed here from an invitation / recovery / magic link: open the panel
+   straight away instead of leaving Rolland on the homepage wondering. */
+if (authLinkParams.detected) {
+  renderAuthViews();
+  openAdmin();
+  if (authLinkParams.error) {
+    showAuthLinkError();
+    cleanAuthParamsFromUrl();
+  } else if (!sb) {
+    showAuthLinkError('Sign-in could not load, so we couldn’t confirm that link. Check your connection, refresh the page, and open the newest email link again.');
+  } else {
+    setPasswordMsg.textContent = 'Confirming your link with Supabase…';
+    if (authLinkParams.tokenHash) {
+      tokenHashPending = true;
+      var verifyType = ['invite', 'recovery', 'magiclink', 'email', 'signup']
+        .indexOf(authLinkParams.type) > -1 ? authLinkParams.type : 'magiclink';
+      sb.auth.verifyOtp({ token_hash: authLinkParams.tokenHash, type: verifyType })
+        .then(function (res) {
+          if (res.error) throw res.error;
+          handleSession(res.data ? res.data.session : null);
+        })
+        .catch(function () {
+          showAuthLinkError('We couldn’t confirm that link — it may have expired or already been used. Invitation and magic links only work once.');
+        })
+        .then(function () {
+          tokenHashPending = false;
+          cleanAuthParamsFromUrl();
+        });
+    }
+  }
+}
 
 document.getElementById('signOutBtn').addEventListener('click', function () {
   if (!sb) return;
   sb.auth.signOut().then(function () {
+    pendingPasswordSetup = false;
+    authLinkState = '';
+    setAuthUI(null);
     resetForm();
     adminMsg.textContent = '';
     loginMsg.textContent = 'Signed out. Visitors can still browse everything — only you can edit.';
