@@ -319,6 +319,9 @@ header{position:sticky;top:0;z-index:50;background:rgba(10,25,48,.92);backdrop-f
 .support-card .small a{color:var(--gold-soft);font-weight:700}
 @media (max-width:420px){.support-amounts{grid-template-columns:1fr}}
 .biz .biz-logo{width:64px;height:64px;object-fit:cover;border-radius:50%;border:1px solid var(--gold);background:#fff}
+.work-card .vd-card-logo{width:56px;height:56px;border-radius:16px}
+.biz .biz-logo.vd-biz-logo{border-radius:18px;object-fit:contain;background:#0f1b2d}
+.ventures-row .vd-row-logo{width:20px;height:20px;border-radius:6px;vertical-align:-4px;margin-right:7px}
 .cv-row{display:flex;gap:13px;flex-wrap:wrap;align-items:center;margin-top:28px}
 .cv-row p{margin:0;color:var(--muted);font-size:.92rem}
 @media (max-width:960px){.collab-grid{grid-template-columns:1fr}.support-card{padding:32px 28px}}
@@ -630,6 +633,7 @@ footer{background:var(--navy);color:rgba(248,243,232,.72);border-top:1px solid v
 
     <div class="work-grid" id="workGrid">
       <a class="work-card reveal" data-cat="property" href="https://viewingdesk.vercel.app/" target="_blank" rel="noopener">
+        <img class="vd-card-logo" src="assets/viewingdesk-logo.svg" alt="ViewingDesk logo" width="56" height="56" loading="lazy">
         <span class="tag">NorthStay Studio · SaaS product</span>
         <h3>ViewingDesk by NorthStay Studio</h3>
         <p>A live workspace for property agencies in Northern and Southern Cyprus — capture enquiries, qualify leads, coordinate viewings and follow up so WhatsApp leads are not lost after hours. Early-stage: no paying agencies yet, WhatsApp is manual click-to-chat, and AI tools are built with credit controls but the AI provider is not live yet.</p>
@@ -828,7 +832,7 @@ footer{background:var(--navy);color:rgba(248,243,232,.72);border-top:1px solid v
         <p><b>Ventures</b></p>
         <div class="ventures-row">
           <span>NorthStay Studio</span>
-          <a href="https://viewingdesk.vercel.app/" target="_blank" rel="noopener">ViewingDesk</a>
+          <a href="https://viewingdesk.vercel.app/" target="_blank" rel="noopener"><img class="vd-row-logo" src="assets/viewingdesk-logo.svg" alt="" width="20" height="20" loading="lazy">ViewingDesk</a>
           <a href="/events">Banyana Studio &amp; Events</a>
           <a href="https://linkpay.whop.site/" target="_blank" rel="noopener">LinkPay</a>
           <a href="https://www.instagram.com/freshsteps.cy/" target="_blank" rel="noopener">FreshSteps</a>
@@ -1270,7 +1274,7 @@ footer{background:var(--navy);color:rgba(248,243,232,.72);border-top:1px solid v
         <span class="arrow">→</span>
       </a>
       <a class="biz reveal" href="https://viewingdesk.vercel.app/" target="_blank" rel="noopener">
-        <span class="idx">ii.</span>
+        <img class="biz-logo vd-biz-logo" src="assets/viewingdesk-logo.svg" alt="ViewingDesk logo" width="64" height="64" loading="lazy">
         <span><span class="role">Founder · NorthStay Studio</span><h3>ViewingDesk by NorthStay Studio</h3>
         <p>Property-agency workspace for Northern and Southern Cyprus: enquiries, leads, viewings, follow-ups, team and analytics. Live and testable; no paying agencies yet, manual WhatsApp click-to-chat, AI provider not live yet.</p></span>
         <span class="arrow">→</span>
