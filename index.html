@@ -582,6 +582,41 @@ footer{background:var(--navy);color:rgba(248,243,232,.72);border-top:1px solid v
 @media (max-width:960px){.sys-grid{grid-template-columns:repeat(2,1fr)}.sys-offer{grid-template-columns:1fr}}
 @media (max-width:600px){.sys-grid{grid-template-columns:1fr}.sys-offer{padding:28px}}
 </style>
+
+<!-- NORTHSTAY-REDESIGN-2026-12-30 awwwards/uipro/taste/frontend-design/motionsites/unslop/modern-web -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style id="ns-redesign">
+:root{--navy:#060D1A;--navy2:#0B1830;--gold:#D8B84A;--gold-soft:#F0D98A;--cream:#F6EFE0;--paper:#FBF7EC;--ink:#101A2C;--radius:26px;--max:1240px}
+html{scroll-behavior:smooth}body{font-family:"Space Grotesk",Archivo,system-ui,sans-serif;background:var(--paper);color:var(--ink);overflow-x:hidden}
+::selection{background:var(--gold);color:#060D1A}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:9998;opacity:.05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E")}
+#ns-progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--gold),#fff2c4);z-index:10001}
+header{backdrop-filter:blur(18px) saturate(1.4);background:rgba(6,13,26,.82)!important;border-bottom:1px solid rgba(216,184,74,.22)}
+.brand b{font-family:Syne,sans-serif;letter-spacing:-.02em}.nav-links a{font-weight:600}.nav-cta{background:var(--gold)!important;color:#060D1A!important;border-radius:999px;padding:.65rem 1.1rem}
+h1,h2,.page-title{font-family:Syne,sans-serif!important;letter-spacing:-.035em;line-height:.98!important}
+h1 em,h2 em{font-family:"Cormorant Garamond",serif;font-style:italic;color:var(--gold);letter-spacing:-.01em}
+.hero{background:radial-gradient(900px 520px at 85% -10%,rgba(216,184,74,.28),transparent 60%),radial-gradient(700px 500px at -10% 110%,rgba(38,84,160,.35),transparent 60%),linear-gradient(160deg,#060D1A,#0B1830 55%,#07101F)!important;color:var(--cream);position:relative;overflow:hidden}
+.hero h1{font-size:clamp(2.6rem,7.2vw,5.6rem)!important;max-width:11ch}
+.hero .sub{font-size:clamp(1rem,1.6vw,1.2rem);opacity:.88;max-width:56ch}
+.pill{border:1px solid rgba(240,217,138,.45)!important;background:rgba(216,184,74,.1)!important;color:var(--gold-soft)!important;border-radius:999px}
+.btn{border-radius:999px!important;font-weight:700;min-height:48px;transition:transform .25s cubic-bezier(.2,.9,.2,1),box-shadow .25s}
+.btn:hover{transform:translateY(-3px);box-shadow:0 16px 34px rgba(6,13,26,.28)}
+.btn-gold{background:linear-gradient(135deg,#F0D98A,#D8B84A 55%,#B8912A)!important;color:#060D1A!important;border:0!important}
+.portrait-frame{border-radius:32px!important;overflow:hidden;transform:rotate(1.2deg);box-shadow:0 40px 90px rgba(0,0,0,.5),0 0 0 1px rgba(240,217,138,.35)}
+.marquee{border-block:1px solid rgba(216,184,74,.3);background:rgba(255,255,255,.03)}
+section{position:relative}
+.eyebrow,.hero-eyebrow{text-transform:uppercase;letter-spacing:.18em;font-size:.72rem;font-weight:700;color:#9A7B1E}
+.work-card,.svc,.sys-card,.prod,.biz,.build-step{border-radius:26px!important;border:1px solid rgba(16,26,44,.1)!important;background:#fff!important;box-shadow:0 10px 34px rgba(16,26,44,.07);transition:transform .35s cubic-bezier(.2,.9,.2,1),box-shadow .35s;overflow:hidden}
+.work-card:hover,.svc:hover,.sys-card:hover,.prod:hover{transform:translateY(-8px) rotate(-.3deg);box-shadow:0 28px 60px rgba(16,26,44,.16)}
+.work-card img{transition:transform .8s cubic-bezier(.2,.9,.2,1)}.work-card:hover img{transform:scale(1.06)}
+.price,.amount{font-family:Syne,sans-serif;color:#8A6D14}
+.dark{background:radial-gradient(800px 480px at 90% 0,rgba(216,184,74,.22),transparent 60%),linear-gradient(160deg,#060D1A,#0B1830)!important;color:var(--cream)}
+input,select,textarea{border-radius:16px!important;min-height:48px}input:focus,select:focus,textarea:focus{outline:3px solid rgba(216,184,74,.55);outline-offset:2px}
+footer{background:#040A16!important;color:var(--cream)}
+.ns-word{display:inline-block;overflow:hidden;vertical-align:bottom}.ns-word>span{display:inline-block;transform:translateY(110%)}
+@media(max-width:640px){.hero h1{font-size:clamp(2.35rem,11vw,3.4rem)!important}.wrap{padding-inline:20px}.portrait-frame{transform:none}.btn{width:auto}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001s!important;transition-duration:.001s!important;scroll-behavior:auto!important}.ns-word>span{transform:none}}
+</style>
 </head>
 <body>
 
@@ -2001,6 +2036,23 @@ document.getElementById('year').textContent = new Date().getFullYear();
     scrollTrigger: { trigger: '.sys-offer', start: 'top 88%' }
   });
   window.addEventListener('load', function () { ScrollTrigger.refresh(); });
+})();
+</script>
+
+<script id="ns-redesign-js">
+(function(){var bar=document.createElement('div');bar.id='ns-progress';document.body.appendChild(bar);
+addEventListener('scroll',function(){var h=document.documentElement;bar.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%'},{passive:true});
+var reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(reduced||!window.gsap)return; gsap.registerPlugin(ScrollTrigger);
+// hero word reveal (React Bits split-text style)
+document.querySelectorAll('.hero h1').forEach(function(h){if(h.dataset.ns)return;h.dataset.ns=1;
+ h.innerHTML=h.innerHTML.replace(/([^<]+)(?=<|$)/g,function(m){return m.split(/(\s+)/).map(function(w){return w.trim()?'<span class="ns-word"><span>'+w+'</span></span>':w}).join('')});
+ gsap.to(h.querySelectorAll('.ns-word>span'),{y:0,duration:1,stagger:.06,ease:'power4.out',delay:.15});});
+// cinematic parallax + reveals
+gsap.utils.toArray('.portrait-frame img,.work-card img').forEach(function(img){gsap.fromTo(img,{y:-14},{y:14,ease:'none',scrollTrigger:{trigger:img,start:'top bottom',end:'bottom top',scrub:true}})});
+gsap.utils.toArray('section h2').forEach(function(h){gsap.from(h,{y:44,opacity:0,duration:.9,ease:'power3.out',scrollTrigger:{trigger:h,start:'top 86%'}})});
+// magnetic buttons desktop
+if(matchMedia('(pointer:fine)').matches){document.querySelectorAll('.btn,.nav-cta').forEach(function(b){b.addEventListener('mousemove',function(e){var r=b.getBoundingClientRect();gsap.to(b,{x:(e.clientX-r.left-r.width/2)*.18,y:(e.clientY-r.top-r.height/2)*.28,duration:.35})});b.addEventListener('mouseleave',function(){gsap.to(b,{x:0,y:0,duration:.5,ease:'elastic.out(1,.45)'})})});}
 })();
 </script>
 </body>
