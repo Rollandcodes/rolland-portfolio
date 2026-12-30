@@ -617,7 +617,12 @@ footer{background:#040A16!important;color:var(--cream)}
 @media(max-width:640px){.hero h1{font-size:clamp(2.35rem,11vw,3.4rem)!important}.wrap{padding-inline:20px}.portrait-frame{transform:none}.btn{width:auto}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001s!important;transition-duration:.001s!important;scroll-behavior:auto!important}.ns-word>span{transform:none}}
 </style>
-</head>
+<style id="ns-fix-1631">
+.svc{background:linear-gradient(160deg,#0B1830,#07101F)!important;color:#F6EFE0!important;border:1px solid rgba(216,184,74,.35)!important}
+.svc h3{color:#F6EFE0!important}.svc p{color:rgba(246,239,224,.82)!important}.svc li{color:#F6EFE0!important;border-color:rgba(216,184,74,.4)!important}
+.svc .price{color:#F0D98A!important}.svc .price small{color:rgba(246,239,224,.75)!important}
+.hero h1{max-width:12ch}.ns-word{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.08em;margin-bottom:-.08em}.ns-word>span{display:inline-block}
+</style></head>
 <body>
 
 <header>
@@ -2046,7 +2051,7 @@ var reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 if(reduced||!window.gsap)return; gsap.registerPlugin(ScrollTrigger);
 // hero word reveal (React Bits split-text style)
 document.querySelectorAll('.hero h1').forEach(function(h){if(h.dataset.ns)return;h.dataset.ns=1;
- h.innerHTML=h.innerHTML.replace(/([^<]+)(?=<|$)/g,function(m){return m.split(/(\s+)/).map(function(w){return w.trim()?'<span class="ns-word"><span>'+w+'</span></span>':w}).join('')});
+ (function walk(n){[...n.childNodes].forEach(c=>{if(c.nodeType===3){const f=document.createDocumentFragment();c.textContent.split(/(\s+)/).forEach(w=>{if(w.trim()){const a=document.createElement('span');a.className='ns-word';const b=document.createElement('span');b.textContent=w;a.appendChild(b);f.appendChild(a)}else f.appendChild(document.createTextNode(w))});n.replaceChild(f,c)}else if(c.nodeType===1)walk(c)})})(h);
  gsap.to(h.querySelectorAll('.ns-word>span'),{y:0,duration:1,stagger:.06,ease:'power4.out',delay:.15});});
 // cinematic parallax + reveals
 gsap.utils.toArray('.portrait-frame img,.work-card img').forEach(function(img){gsap.fromTo(img,{y:-14},{y:14,ease:'none',scrollTrigger:{trigger:img,start:'top bottom',end:'bottom top',scrub:true}})});
